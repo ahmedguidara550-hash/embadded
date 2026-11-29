@@ -1,0 +1,26 @@
+mach create "disco"
+machine LoadPlatformDescription @renode/stm32f407.repl
+sysbus LoadELF @build/demo.elf
+sysbus.usart2 CreateFileBackend @/tmp/uart2.log true
+ 
+emulation RunFor "0.3"
+# A noisy button press: the contact bounces 3 times within 8 ms.
+# (We drive the interrupt line EXTI0 directly: true = rising edge, false = falling edge.)
+sysbus.exti OnGPIO 0 true
+emulation RunFor "0.001"
+sysbus.exti OnGPIO 0 false
+emulation RunFor "0.002"
+sysbus.exti OnGPIO 0 true
+emulation RunFor "0.002"
+sysbus.exti OnGPIO 0 false
+emulation RunFor "0.003"
+sysbus.exti OnGPIO 0 true
+emulation RunFor "0.2"
+sysbus.exti OnGPIO 0 false
+# A second, clean press 500 ms later.
+emulation RunFor "0.5"
+sysbus.exti OnGPIO 0 true
+emulation RunFor "0.2"
+sysbus.exti OnGPIO 0 false
+emulation RunFor "0.1"
+quit
