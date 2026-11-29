@@ -11,13 +11,18 @@ CFLAGS   := -std=c11 $(CPU) -Os -g3 -Wall -Wextra -Wconversion -Werror \
 LDFLAGS  := $(CPU) -T linker/stm32f407.ld -nostartfiles --specs=nano.specs --specs=nosys.specs \
             -Wl,--gc-sections -Wl,-Map=$(BUILD)/$(APP).map
  
-DRIVER_SRC := startup/startup_stm32f407.c src/system.c
+DRIVER_SRC := startup/startup_stm32f407.c src/system.c src/gpio.c src/clock.c \
+              src/systick.c src/uart.c src/button.c
+
 OBJ      := $(DRIVER_SRC:%.c=$(BUILD)/%.o) $(BUILD)/app/$(APP).o
  
 RENODE   ?= renode
+
+HOST_CC  := gcc
+HOST_CFLAGS := -std=c11 -Wall -Wextra -Wconversion -Werror -g -Itest/fake -Iinclude -Itest/unity
  
 # ============ targets ============
-.PHONY: all size run clean
+.PHONY: all size run test clean
  
 all: $(BUILD)/$(APP).elf size
  
@@ -30,6 +35,12 @@ size: $(BUILD)/$(APP).elf
 # Run the firmware in the Renode simulator (no board needed).
 run: $(BUILD)/$(APP).elf
 	$(RENODE) --disable-xwt --console --plain renode/$(APP).resc
+
+# Unit tests on the PC: no board, no simulator, no ARM compiler.
+test:
+	mkdir -p $(BUILD)/host
+	$(HOST_CC) $(HOST_CFLAGS) test/test_gpio.c test/unity/unity.c src/gpio.c -o $(BUILD)/host/test_gpio
+	./$(BUILD)/host/test_gpio
  
 # one rule that builds ANY .o file from the .c file with the same name
 $(BUILD)/%.o: %.c
