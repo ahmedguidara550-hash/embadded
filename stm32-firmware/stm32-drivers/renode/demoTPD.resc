@@ -1,0 +1,7 @@
+mach create "disco"
+machine LoadPlatformDescription @renode/stm32f407.repl
+sysbus LoadELF @build/demoTPD.elf
+sysbus.usart2 CreateFileBackend @/tmp/uart2.log true
+logLevel -1 sysbus.gpioPortD.UserLED
+emulation RunFor "0.35"
+quit
