@@ -12,9 +12,8 @@ LDFLAGS  := $(CPU) -T linker/stm32f407.ld -nostartfiles --specs=nano.specs --spe
             -Wl,--gc-sections -Wl,-Map=$(BUILD)/$(APP).map
  
 DRIVER_SRC := startup/startup_stm32f407.c src/system.c src/gpio.c src/clock.c \
-              src/systick.c src/uart.c src/button.c src/timer.c src/dma.c \
-              src/adc.c src/adc_math.c src/movavg.c
-
+              src/systick.c src/uart.c src/ringbuf.c src/timer.c src/dma.c \
+              src/button.c src/shell.c src/adc.c src/adc_math.c src/movavg.c
 
 OBJ      := $(DRIVER_SRC:%.c=$(BUILD)/%.o) $(BUILD)/app/$(APP).o
  
@@ -45,7 +44,8 @@ test:
 	./$(BUILD)/host/test_gpio
 	$(HOST_CC) $(HOST_CFLAGS) test/test_adc_math.c test/unity/unity.c src/adc_math.c src/movavg.c -o $(BUILD)/host/test_adc_math
 	./$(BUILD)/host/test_adc_math
- 
+	$(HOST_CC) $(HOST_CFLAGS) test/test_shell.c test/unity/unity.c src/shell.c -o $(BUILD)/host/test_shell
+	./$(BUILD)/host/test_shell
 # one rule that builds ANY .o file from the .c file with the same name
 $(BUILD)/%.o: %.c
 	mkdir -p $(dir $@)
