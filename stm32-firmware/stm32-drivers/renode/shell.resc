@@ -1,0 +1,30 @@
+mach create "disco"
+machine LoadPlatformDescription @renode/stm32f407.repl
+sysbus LoadELF @build/shell.elf
+sysbus.usart2 CreateFileBackend @/tmp/uart2.log true
+ 
+# The temperatures the two simulated sensors will report.
+sysbus.i2c1.bmp180 Temperature 24.7
+sysbus.spi1.lm74 Temperature 25.5
+ 
+emulation RunFor "0.2"
+sysbus.usart2 WriteLine "help"
+emulation RunFor "0.1"
+sysbus.usart2 WriteLine "led on"
+emulation RunFor "0.1"
+sysbus.usart2 WriteLine "uptime"
+emulation RunFor "0.1"
+sysbus.usart2 WriteLine "id"
+emulation RunFor "0.1"
+sysbus.usart2 WriteLine "temp"
+emulation RunFor "0.1"
+sysbus.usart2 WriteLine "spi"
+emulation RunFor "0.1"
+sysbus.usart2 WriteLine "hello world"
+emulation RunFor "0.1"
+sysbus.spi1.lm74 Temperature -10.25
+sysbus.usart2 WriteLine "spi"
+emulation RunFor "0.1"
+sysbus.usart2 WriteLine "fault"
+emulation RunFor "0.1"
+quit
