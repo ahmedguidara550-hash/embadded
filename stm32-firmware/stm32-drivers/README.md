@@ -20,10 +20,12 @@ make APP=adc_demo          # ADC demo: build only, needs a real board
 - Renode 1.17.0 for the simulator
 - The PC's own gcc, for `make test`
 
-## Status
+## Status: v1.0
 
-Step 1: startup file (98 vectors), linker script, GPIO blink with raw addresses and with the CMSIS headers. Stretches: four-LED walk with BSRR, comparison with ST's Reset_Handler, and a CubeMX/HAL blink compared with register code (42 lines against 3).
+- Startup file (98 vectors), linker script with stack check
+- Drivers: GPIO, clock (168 MHz), SysTick, UART (polled TX, interrupt RX with ring buffer),
+  EXTI button with debounce, TIM2 + PWM, DMA2 copy, ADC (needs a board), I2C, SPI
+- Sensors: BMP180 (I2C) and LM74 (SPI); command shell; HardFault reporter
+- 32 unit tests run on the PC (make test)
+- Everything except the ADC runs in Renode (make APP=shell run)
 
-Step 2: GPIO driver, clock tree (8 MHz crystal to 168 MHz with the PLL, 5 Flash wait states), 1 ms SysTick, UART2 (polled TX), EXTI button with 50 ms debounce. `demo` runs in Renode. 10 GPIO unit tests run on the PC (`make test`).
-
-Step 3: TIM2 1 kHz timer tick, TIM4 PWM on the green LED (PD12), DMA2 memory-to-memory copy, ADC1 driver with DMA (internal temperature sensor), tested ADC maths and moving average. `demoTPD` runs in Renode (100 TIM2 ticks in 100 ms, about 500 PWM edges, DMA copy of 8 words). The ADC part is compiled and its maths tested, but it needs a real board to run: Renode has no ADC model. 10 new unit tests, 20 in total (`make test`).

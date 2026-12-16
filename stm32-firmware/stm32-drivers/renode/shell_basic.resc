@@ -1,0 +1,17 @@
+mach create "disco"
+machine LoadPlatformDescription @renode/stm32f407.repl
+sysbus LoadELF @build/shell_basic.elf
+sysbus.usart2 CreateFileBackend @/tmp/uart2.log true
+ 
+emulation RunFor "0.2"
+sysbus.usart2 WriteLine "help"
+emulation RunFor "0.1"
+sysbus.usart2 WriteLine "led on"
+emulation RunFor "0.1"
+sysbus.usart2 WriteLine "uptime"
+emulation RunFor "0.1"
+sysbus.usart2 WriteLine "  led    off  "
+emulation RunFor "0.1"
+sysbus.usart2 WriteLine "hello world"
+emulation RunFor "0.1"
+quit

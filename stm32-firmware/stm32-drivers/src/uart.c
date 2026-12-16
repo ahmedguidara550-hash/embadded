@@ -1,6 +1,13 @@
 #include <stddef.h>
 #include "uart.h"
 #include "gpio.h"
+#include "ringbuf.h"
+
+#define RX_QUEUE_SIZE 64U
+
+static uint8_t s_rx_storage[RX_QUEUE_SIZE];
+static ringbuf_t s_rx_queue;
+static volatile uint32_t s_rx_overflows = 0U;
  
 void uart2_init(uint32_t pclk1_hz, uint32_t baud)
 {
@@ -56,4 +63,44 @@ void uart_put_u32(USART_TypeDef *uart, uint32_t value)
         count--;
         uart_putc(uart, digits[count]);
     }
+}
+void uart_put_hex32(USART_TypeDef *uart,uint32_t value){
+    uart_puts(uart,"0x");
+    for (int shift = 28;shift >=0;shift -=4){
+        uint32_t nibble = (value >> (uint32_t)shift) & 0xFU;
+        uart_putc(uart,(char)((nibble < 10U) ? ('0'+nibble) : ('A'+(nibble-10U))));
+    }
+}
+
+/*----------interrupt-driven receive------------------*/
+void uart2_rx_irq_enable(void){
+    (void)ringbuf_init(&s_rx_queue,s_rx_storage,RX_QUEUE_SIZE);
+    USART2->CR1 |= USART_CR1_RXNEIE;        /*interrupt when a byte has arrived*/
+
+    NVIC_SetPriority(USART2_IRQn,6U);
+    NVIC_EnableIRQ(USART2_IRQn);
+}
+
+void USART2_IRQHandler(void){
+    uint32_t status = USART2->SR;
+    if ((status & (USART_SR_RXNE | USART_SR_ORE)) != 0U){
+        uint8_t byte = (uint8_t)USART2->DR; /*reading DR clears RXNE(and ORE after SR)*/
+        if (!ringbuf_push(&s_rx_queue,byte)){
+            s_rx_overflows++;  /*queue full: the byte is lost,but counted*/
+        }
+    }
+}
+
+bool uart2_read_byte(uint8_t *byte){
+    /*the interrupt handler also uses the queue, so block it for the few instructions of the pop.
+     * restore the previous mask, do not just enable*/
+    uint32_t primask = __get_PRIMASK();
+    __disable_irq();
+    bool got_one = ringbuf_pop(&s_rx_queue,byte);
+    __set_PRIMASK(primask);
+    return got_one;
+}
+
+uint32_t uart2_rx_overflows(void){
+    return s_rx_overflows;
 }
