@@ -19,3 +19,4 @@ build/
 .vscode/
 build-cmake/
 third_party/
+!sensor-node/third_party/
