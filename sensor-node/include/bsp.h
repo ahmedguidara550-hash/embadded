@@ -3,7 +3,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
-#include "hal_status.h"
+#include "status.h"
 
 /* The four LEDs of the STM32F407 Discovery: pins PD12 to PD15. */
 typedef enum {
@@ -13,8 +13,8 @@ typedef enum {
     BSP_LED_BLUE   = 15
 } bsp_led_t;
 
-/* 168 MHz clock, tick and LEDs. HAL_ERR_TIMEOUT: still running at 16 MHz. */
-hal_status_t bsp_init(void);
+/* 168 MHz clock, tick and LEDs. ERR_TIMEOUT: still running at 16 MHz. */
+status_t bsp_init(void);
 
 /* USART2 (PA2/PA3) with interrupt reception. Call after bsp_init(). */
 void bsp_console_init(uint32_t baud);
